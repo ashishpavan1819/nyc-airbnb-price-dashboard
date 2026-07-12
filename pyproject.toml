@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airbnb-price-prediction"
+version = "1.0.0"
+description = "End-to-end NYC Airbnb price prediction and analytics application."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Ashish Pavan" }]
+dependencies = [
+    "joblib>=1.4",
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "plotly>=5.18",
+    "scikit-learn>=1.4",
+    "shap>=0.45",
+    "streamlit>=1.33",
+    "xgboost>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "jupyter>=1.0",
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+airbnb-preprocess = "src.preprocess:main"
+airbnb-train = "src.train:main"
+
+[tool.setuptools]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
