@@ -17,12 +17,12 @@ abp/
 .coverage
 htmlcov/
 
-# Runtime configuration and logs
+# Runtime configuration
 .streamlit/secrets.toml
-logs/*.log
 
 # Local datasets and generated model artifacts
 data/raw/*.csv
+data/raw/*.zip
 data/processed/*.csv
 data/clean_airbnb.csv
 models/*.pkl
@@ -34,4 +34,3 @@ Archive.zip
 # Preserve project guidance in generated directories
 !data/README.md
 !models/README.md
-!logs/.gitkeep

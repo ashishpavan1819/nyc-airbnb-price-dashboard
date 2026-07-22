@@ -8,21 +8,31 @@ st.title("Project Architecture")
 st.markdown(
     """
 ```text
-Raw Airbnb listings
+data/processed/clean_airbnb.csv
         |
-        v
-src.preprocess -> data/processed/clean_airbnb.csv
+        +--> Streamlit analytics pages
+
+models/airbnb_price_model.pkl
         |
-        +--> notebooks and analytics dashboard
-        |
-        v
-src.train -> feature engineering -> preprocessing -> regression model
-        |
-        +--> models/airbnb_price_model.pkl
-        |
-        +--> prediction and SHAP explanations
+        +--> price prediction and SHAP explanations
 ```
 """
 )
-st.subheader("Reproducibility")
-st.code("python -m src.preprocess\npython -m src.train --tune\nstreamlit run app.py")
+st.subheader("Current Model")
+st.markdown(
+    """
+The saved model is tuned XGBoost trained on `log1p(price)` and evaluated in nightly
+dollars after inverse transformation.
+
+| Metric | Holdout value |
+| --- | ---: |
+| MAE | `$30.27` |
+| RMSE | `$43.53` |
+| R2 | `0.581` |
+
+These results make the app useful as a baseline estimator for typical NYC listings,
+but not as a high-precision pricing engine.
+"""
+)
+st.subheader("Local Run")
+st.code("python -m pip install -r requirements.txt\n./run_local.sh")

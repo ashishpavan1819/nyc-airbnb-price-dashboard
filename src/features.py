@@ -9,6 +9,17 @@ from sklearn.base import BaseEstimator, TransformerMixin
 from src.config import FEATURE_SOURCE_COLUMNS, MODEL_EXCLUDED_COLUMNS
 from src.utils import validate_required_columns
 
+EARTH_RADIUS_KM = 6_371.0088
+MIDTOWN_MANHATTAN = (40.7580, -73.9855)
+NYC_CENTER = (40.7128, -74.0060)
+BOROUGH_CENTERS = {
+    "Bronx": (40.8448, -73.8648),
+    "Brooklyn": (40.6782, -73.9442),
+    "Manhattan": (40.7831, -73.9712),
+    "Queens": (40.7282, -73.7949),
+    "Staten Island": (40.5795, -74.1502),
+}
+
 
 def drop_unused_columns(dataframe: pd.DataFrame) -> pd.DataFrame:
     """Return a copy without identifiers and free-text fields excluded from modeling."""
@@ -75,6 +86,63 @@ def create_host_size(dataframe: pd.DataFrame) -> pd.DataFrame:
     return featured
 
 
+def _haversine_distance_km(
+    latitude: pd.Series,
+    longitude: pd.Series,
+    destination_latitude: pd.Series | float,
+    destination_longitude: pd.Series | float,
+) -> pd.Series:
+    """Calculate great-circle distance from row coordinates to a destination."""
+    origin_latitude = np.radians(latitude.astype(float))
+    origin_longitude = np.radians(longitude.astype(float))
+    target_latitude = np.radians(destination_latitude)
+    target_longitude = np.radians(destination_longitude)
+
+    latitude_delta = target_latitude - origin_latitude
+    longitude_delta = target_longitude - origin_longitude
+    central_angle = (
+        np.sin(latitude_delta / 2.0) ** 2
+        + np.cos(origin_latitude)
+        * np.cos(target_latitude)
+        * np.sin(longitude_delta / 2.0) ** 2
+    )
+    return pd.Series(
+        2.0 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(central_angle)),
+        index=latitude.index,
+    )
+
+
+def create_geo_features(dataframe: pd.DataFrame) -> pd.DataFrame:
+    """Add distance-based location features from listing coordinates."""
+    validate_required_columns(
+        dataframe,
+        ("latitude", "longitude", "neighbourhood_group"),
+        context="Geo feature engineering",
+    )
+    featured = dataframe.copy()
+    latitude = featured["latitude"].astype(float)
+    longitude = featured["longitude"].astype(float)
+    borough_centers = featured["neighbourhood_group"].map(
+        lambda borough: BOROUGH_CENTERS.get(str(borough), NYC_CENTER)
+    )
+    borough_latitude = borough_centers.map(lambda center: center[0]).astype(float)
+    borough_longitude = borough_centers.map(lambda center: center[1]).astype(float)
+
+    featured["distance_to_midtown_km"] = _haversine_distance_km(
+        latitude, longitude, MIDTOWN_MANHATTAN[0], MIDTOWN_MANHATTAN[1]
+    )
+    featured["distance_to_borough_center_km"] = _haversine_distance_km(
+        latitude, longitude, borough_latitude, borough_longitude
+    )
+    featured["north_south_km_from_nyc_center"] = (
+        latitude - NYC_CENTER[0]
+    ) * 111.32
+    featured["east_west_km_from_nyc_center"] = (
+        longitude - NYC_CENTER[1]
+    ) * 111.32 * np.cos(np.radians(NYC_CENTER[0]))
+    return featured
+
+
 def create_features(dataframe: pd.DataFrame) -> pd.DataFrame:
     """Create the complete model feature set from raw listing attributes.
 
@@ -90,6 +158,7 @@ def create_features(dataframe: pd.DataFrame) -> pd.DataFrame:
         create_availability_category,
         create_minimum_nights_category,
         create_host_size,
+        create_geo_features,
     ):
         featured = transform(featured)
     return drop_unused_columns(featured)

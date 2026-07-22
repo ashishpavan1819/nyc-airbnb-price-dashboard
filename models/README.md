@@ -1,9 +1,10 @@
 # Model Artifacts
 
-Run the training command to create local model artifacts:
+Place the prebuilt model artifact at:
 
-```bash
-python -m src.train --tune
+```text
+models/airbnb_price_model.pkl
 ```
 
-The command writes the fitted pipeline, feature names, model comparison, and training metadata to this directory. Generated artifacts are excluded from version control and should be recreated from the documented data pipeline.
+Generated model artifacts are excluded from version control. The web app loads
+the fitted pipeline from this directory for predictions and explainability.

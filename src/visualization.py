@@ -1,4 +1,4 @@
-"""Reusable EDA charts for notebooks, reports, and Streamlit pages."""
+"""Reusable EDA charts for Streamlit pages."""
 
 from __future__ import annotations
 

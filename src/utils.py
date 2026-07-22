@@ -1,30 +1,11 @@
-"""Shared validation, logging, and filesystem utilities."""
+"""Shared validation and filesystem utilities for the web app."""
 
 from __future__ import annotations
 
-import logging
 from pathlib import Path
 from typing import Iterable
 
 import pandas as pd
-
-from src.config import LOGS_DIR, PROJECT_NAME
-
-
-def get_logger(name: str) -> logging.Logger:
-    """Return a project logger configured once with a concise console handler."""
-    logger = logging.getLogger(f"{PROJECT_NAME}.{name}")
-    if logger.handlers:
-        return logger
-
-    logger.setLevel(logging.INFO)
-    handler = logging.StreamHandler()
-    handler.setFormatter(
-        logging.Formatter("%(asctime)s | %(levelname)s | %(name)s | %(message)s")
-    )
-    logger.addHandler(handler)
-    logger.propagate = False
-    return logger
 
 
 def ensure_directory(path: str | Path) -> Path:
@@ -32,12 +13,6 @@ def ensure_directory(path: str | Path) -> Path:
     directory = Path(path)
     directory.mkdir(parents=True, exist_ok=True)
     return directory
-
-
-def ensure_project_directories() -> None:
-    """Create runtime directories used for generated project artifacts."""
-    for directory in (LOGS_DIR,):
-        ensure_directory(directory)
 
 
 def validate_required_columns(

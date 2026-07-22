@@ -5,20 +5,20 @@ from __future__ import annotations
 import streamlit as st
 
 from src.config import TARGET_COLUMN
-from src.train import load_training_data
+from src.data import load_listings
 from src.visualization import plot_price_distribution
 
 
 @st.cache_data(show_spinner=False)
-def load_listings():
+def load_dashboard_listings():
     """Cache the processed dataset for page-level summaries."""
-    return load_training_data()
+    return load_listings()
 
 
 st.title("NYC Airbnb Price Analytics")
 
 try:
-    listings = load_listings()
+    listings = load_dashboard_listings()
 except FileNotFoundError as error:
     st.error(str(error))
 else:

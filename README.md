@@ -1,60 +1,51 @@
-# NYC Airbnb Price Prediction
+# NYC Airbnb Price Web App
 
-An end-to-end machine learning project for estimating New York City Airbnb nightly prices and exploring the market through a Streamlit dashboard.
+A Streamlit web app for exploring NYC Airbnb listings and estimating nightly prices
+from a prebuilt model artifact.
 
-The project is organized as an application rather than a collection of notebooks: reusable behavior lives in `src`, notebooks only demonstrate workflow stages, and the dashboard calls the same prediction and visualization APIs used during development.
+The repository is now web-app only. The previous standalone Python training,
+preprocessing, notebook, and test workflow has been removed.
 
-## Highlights
+## What It Includes
 
-- Clean, validated data pipeline with canonical raw and processed locations.
-- Explicit IQR-bounded training population for typical-listing price estimates; analytics retain all valid listings.
-- Deterministic feature engineering embedded in the persisted sklearn pipeline.
-- Linear Regression, Random Forest, and XGBoost model comparison with optional cross-validated tuning.
-- Shared evaluation, prediction, SHAP explainability, and visualization modules.
-- Interactive Streamlit analytics and prediction workflow.
-- Unit tests for preprocessing, feature engineering, and prediction boundaries.
+- Multi-page Streamlit dashboard in `app.py` and `streamlit_pages/`.
+- Prediction, charting, and explainability helpers used by the web app.
+- Processed-data and model-artifact placeholders with local artifact paths.
+- Runtime-only dependency list in `requirements.txt`.
 
 ## Project Structure
 
 ```text
 airbnb-price-prediction/
 ├── app.py
-├── data/
-│   ├── raw/
-│   └── processed/
-├── docs/
-├── models/
-├── notebooks/
-├── src/
 ├── streamlit_pages/
-└── tests/
+├── src/
+├── data/
+│   └── processed/
+├── models/
+├── visuals/
+└── requirements.txt
 ```
 
-See [the architecture notes](docs/architecture.md) for the full data and model flow.
+See [the architecture notes](docs/architecture.md) for the web-app flow.
 
-## Quick Start
+## Local Setup
 
 1. Create and activate a virtual environment.
-2. Install dependencies:
+2. Install runtime dependencies:
 
    ```bash
-   python -m pip install -e ".[dev]"
+   python -m pip install -r requirements.txt
    ```
 
-3. Place `AB_NYC_2019.csv` in `data/raw/`.
-4. Build the processed dataset:
+3. Add the required local artifacts:
 
-   ```bash
-   python -m src.preprocess
+   ```text
+   data/processed/clean_airbnb.csv
+   models/airbnb_price_model.pkl
    ```
 
-5. Train and optionally tune the model:
-
-   ```bash
-   python -m src.train --tune
-   ```
-
-6. Launch the dashboard:
+4. Launch the dashboard:
 
    ```bash
    ./run_local.sh
@@ -63,19 +54,27 @@ See [the architecture notes](docs/architecture.md) for the full data and model f
    The dashboard opens at `http://localhost:8501`. Set `PORT=8502` before the
    command to use a different local port.
 
-## Development
+## Current Model
 
-Run the unit tests with:
+The bundled local artifact was trained separately as tuned XGBoost on
+`log1p(price)` and predicts nightly dollars after inverse transformation.
 
-```bash
-python -m unittest discover -s tests -v
-```
+| Metric | Holdout value |
+| --- | ---: |
+| MAE | `$30.27` |
+| RMSE | `$43.53` |
+| R2 | `0.581` |
 
-Use notebooks from the project root after installing the package in editable mode. They intentionally import from `src` instead of defining business logic inline.
+This app is best understood as a practical baseline estimator for typical NYC
+listings. It is not a high-precision pricing engine because listing metadata
+cannot fully capture quality, amenities, photos, seasonality, host reputation,
+or event-driven demand.
 
 ## Data and Artifacts
 
-Raw, processed, and generated model files are deliberately excluded from Git. Follow the guidance in [data/README.md](data/README.md) and [models/README.md](models/README.md) to recreate them locally.
+Generated data, raw data, ZIP files, model files, and cached visual assets are
+excluded from Git. Keep `clean_airbnb.csv` and `airbnb_price_model.pkl` locally
+when running the web app.
 
 ## License
 

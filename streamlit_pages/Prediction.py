@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import streamlit as st
 
+from src.data import load_listings
 from src.predict import predict_listing
-from src.train import load_training_data
 
 
 @st.cache_data(show_spinner=False)
 def load_options():
     """Load select-box options from the processed dataset."""
-    listings = load_training_data()
+    listings = load_listings()
     return listings[["neighbourhood_group", "neighbourhood"]].drop_duplicates()
 
 

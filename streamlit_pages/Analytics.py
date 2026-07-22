@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from src.train import load_training_data
+from src.data import load_listings
 from src.visualization import (
     plot_average_price_by_category,
     plot_correlation_heatmap,
@@ -16,15 +16,15 @@ from src.visualization import (
 
 
 @st.cache_data(show_spinner=False)
-def load_listings():
+def load_dashboard_listings():
     """Load processed listings once per dashboard session."""
-    return load_training_data()
+    return load_listings()
 
 
 st.title("Market Analytics")
 
 try:
-    listings = load_listings()
+    listings = load_dashboard_listings()
 except FileNotFoundError as error:
     st.error(str(error))
 else:
